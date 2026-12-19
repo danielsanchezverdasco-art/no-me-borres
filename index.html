@@ -1,0 +1,80 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>No me borres — Dana Games</title>
+<meta name="description" content="Tu casa vive en un barrio que se borra si no vuelves. Protégelo 2 minutos cada día, rescata a tus vecinos y no desaparezcas.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#141b3d}
+#game{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.hud{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:5}
+.pill{background:rgba(14,18,44,.86);color:#fff;border-radius:16px;padding:8px 12px;font-weight:800;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.35);backdrop-filter:blur(6px);text-align:center;min-width:74px}
+.pill small{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#ffd23f;font-weight:900}
+#timer{font-size:19px}
+#bars{position:fixed;top:calc(env(safe-area-inset-top) + 78px);left:12px;right:12px;z-index:5;pointer-events:none;display:flex;flex-direction:column;gap:6px}
+.barRow{display:flex;align-items:center;gap:8px;color:#fff;font-weight:900;font-size:11px;letter-spacing:.06em;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.bar{flex:1;height:13px;background:rgba(255,255,255,.28);border-radius:99px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+.fill{height:100%;border-radius:99px;transition:width .25s}
+#homeFill{background:linear-gradient(90deg,#43c465,#b6f09c)}
+#barrioFill{background:linear-gradient(90deg,#35c4e8,#9be7ff)}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);background:rgba(255,255,255,.95);color:#17304f;border-radius:999px;padding:9px 16px;font-weight:800;font-size:13px;white-space:nowrap;max-width:95vw;overflow:hidden;text-overflow:ellipsis;z-index:5;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#bottom{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:6;display:flex;gap:10px}
+button{pointer-events:auto;border:0;cursor:pointer;font-family:inherit}
+#shieldBtn{flex:1.4;background:linear-gradient(180deg,#35c4e8,#1976d2);color:#fff;font-size:20px;font-weight:900;border-radius:20px;padding:17px 8px;box-shadow:0 8px 22px rgba(25,118,210,.5),inset 0 2px 0 rgba(255,255,255,.45)}
+#repairBtn{flex:1;background:linear-gradient(180deg,#ffb300,#ff8f00);color:#3a2400;font-size:18px;font-weight:900;border-radius:20px;padding:17px 8px;box-shadow:0 8px 22px rgba(255,143,0,.45)}
+button:active{transform:scale(.96)}button:disabled{opacity:.45}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,12,36,.55);z-index:10;padding:18px}
+.overlay.show{display:flex}
+.card{background:linear-gradient(180deg,#fff8ea,#ffe9c4);border-radius:28px;padding:25px 23px;max-width:440px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5);border:4px solid #ffb300;max-height:94vh;overflow:auto}
+.card h1{margin:0 0 4px;font-size:43px;line-height:.98;color:#17304f}
+.card h2{margin:0 0 6px;font-size:31px;color:#17304f}
+.card p{color:#41546e;font-weight:600;line-height:1.45;margin:10px 0}
+.badge{display:inline-block;background:#17304f;color:#ffd23f;font-weight:900;font-size:11px;letter-spacing:.14em;text-transform:uppercase;border-radius:999px;padding:6px 12px;margin-bottom:12px}
+.big{background:linear-gradient(180deg,#43c465,#1e9e4a);color:#fff;font-size:22px;font-weight:900;border-radius:18px;padding:16px 26px;width:100%;margin-top:12px;box-shadow:0 8px 22px rgba(30,158,74,.4),inset 0 2px 0 rgba(255,255,255,.45)}
+.alt{background:#17304f;color:#fff;font-size:16px;font-weight:800;border-radius:16px;padding:14px 22px;width:100%;margin-top:10px}
+.share{background:linear-gradient(180deg,#ffb300,#ff8f00);color:#3a2400;font-size:19px;font-weight:900;border-radius:18px;padding:15px 22px;width:100%;margin-top:12px;box-shadow:0 8px 22px rgba(255,143,0,.45)}
+#existLine{font-weight:900;color:#c62828}
+#dailyLine{font-weight:800;color:#6a1b9a}
+#shareGrid{font-size:25px;letter-spacing:3px;background:#fff;border-radius:16px;padding:12px;margin:10px 0}
+.tech{font-size:11px!important;color:#7a8aa0!important}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#141b3d,#4a3a8a);z-index:20;font-weight:900;color:#fff;font-size:20px;text-align:center;padding:24px}
+#ver{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 3px);z-index:4;color:rgba(255,255,255,.85);font-size:11px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+#fadeVeil{position:fixed;inset:0;background:radial-gradient(ellipse at center,transparent 42%,rgba(230,235,255,.55) 100%);z-index:3;pointer-events:none;opacity:0;transition:opacity 1s}
+</style></head><body>
+<canvas id="game"></canvas><div id="fadeVeil"></div>
+<div class="hud">
+  <div class="pill"><small>Existencia</small><span id="timer">2:00</span></div>
+  <div class="pill"><small>Recuerdos ⭐</small><span id="memories">0</span></div>
+  <div class="pill"><small>Rescatados</small><span id="rescued">0</span></div>
+  <div class="pill"><small>Días vivo</small><span id="streak">🔥 0</span></div>
+</div>
+<div id="bars">
+  <div class="barRow"><span>🏠 TU CASA</span><div class="bar"><div class="fill" id="homeFill" style="width:100%"></div></div><span id="homePct">100%</span></div>
+  <div class="barRow"><span>🌍 BARRIO</span><div class="bar"><div class="fill" id="barrioFill" style="width:100%"></div></div><span id="barrioPct">100%</span></div>
+</div>
+<div id="hint">Arrastra el escudo · tapa el rayo del Borrador</div>
+<div id="bottom">
+  <button id="shieldBtn">🛡️ ESCUDO</button>
+  <button id="repairBtn">⭐ REPARAR</button>
+</div>
+<div id="ver">v1 · Dana Games</div>
+<div id="loading">Tu barrio te estaba esperando…<br><small>Jolt · Recast · Effekseer</small></div>
+<div class="overlay" id="menu"><div class="card">
+  <span class="badge">Dana Games · Mundo que se borra</span>
+  <h1>No me<br>borres</h1>
+  <p><b>Tu casa vive en un barrio-planeta compartido.</b><br>Si no vuelves cada día, se desvanece. Si faltas, tus vecinos tendrán que rescatarte.</p>
+  <p id="existLine"></p>
+  <p id="dailyLine"></p>
+  <p>🛡️ Arrastra el escudo y tapa los rayos del <b>Borrador</b>.<br>⭐ Recoge recuerdos · repara tu casa · rescata vecinos.<br>Aguanta <b>2 minutos</b> y existes un día más.</p>
+  <button class="big" id="playBtn">▶ PROTEGER MI CASA</button>
+  <p class="tech">Vecinos BOT etiquetados en esta v1 simulada · Física Jolt · Multitud Recast · Efectos Effekseer</p>
+</div></div>
+<div class="overlay" id="end"><div class="card">
+  <h2 id="endTitle">Sigues existiendo</h2>
+  <div id="shareGrid"></div>
+  <p id="endText"></p>
+  <button class="share" id="shareBtn">📲 PEDIR RESCATE / RETAR</button>
+  <button class="alt" id="againBtn">↻ Proteger otra vez</button>
+  <p class="tech" id="tomorrow"></p>
+</div></div>
+<script src="effekseer/effekseer.js"></script>
+<script type="module" src="bundle.js"></script>
+</body></html>
